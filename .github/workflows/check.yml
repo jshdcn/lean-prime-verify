@@ -36,7 +36,7 @@ jobs:
         run: |
           rm -f V4.lean
           for i in 1 2 3 4; do
-            curl -fsSL --retry 2 --connect-timeout 10 -o V4.lean.tmp https://aka.doubaocdn.com/s/oecilgZmaw && break
+            curl -fsSL --retry 2 --connect-timeout 10 -o V4.lean.tmp https://aka.doubaocdn.com/s/UIL2pSpAYw && break
             echo "retry $i failed" >> fetch.log
             sleep 5
           done
@@ -47,16 +47,16 @@ jobs:
         continue-on-error: true
         run: |
           { cat V4.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V4all.lean
-          lake env lean V4all.lean > result_v4b.txt 2>&1
-          echo "LEAN_EXIT=$?" >> result_v4b.txt
-          cat srcinfo.txt >> result_v4b.txt || true
+          lake env lean V4all.lean > result_v4c.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result_v4c.txt
+          cat srcinfo.txt >> result_v4c.txt || true
 
       - name: Upload result
         if: always()
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          touch result_v4b.txt srcinfo.txt update.log cache.log
-          git add -f result_v4b.txt srcinfo.txt update.log cache.log || true
-          git commit -m "v4b result" || true
+          touch result_v4c.txt srcinfo.txt update.log cache.log
+          git add -f result_v4c.txt srcinfo.txt update.log cache.log || true
+          git commit -m "v4c result" || true
           git push || true
