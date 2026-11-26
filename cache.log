@@ -22,13 +22,13 @@ info: batteries: checking out revision '1804c8a02e64fdd55b24db6de5738ffa128d1ec1
 info: Cli: materializing new dependency
 info: Cli: fetching revision 'c830de39b67d5d447d854a4e390fff9bb0a9c897' from https://github.com/leanprover/lean4-cli
 info: Cli: checking out revision 'c830de39b67d5d447d854a4e390fff9bb0a9c897'
-✔ [22/64] Built Batteries.Tactic.OpenPrivate (578ms)
-✔ [63/64] Built Batteries.Tactic.OpenPrivate:c.o (816ms)
+✔ [22/64] Built Batteries.Tactic.OpenPrivate (483ms)
+✔ [63/64] Built Batteries.Tactic.OpenPrivate:c.o (651ms)
 Note: curl 8.18 runs parallel downloads without retries.
 Current branch: HEAD
 Using cache from origin: (some leanprover-community/mathlib4)
 Decompressing 403 already-cached file(s) (8738 already decompressed)
 No files to download
 Decompressed 403 already-cached file(s)
-Completed successfully in 2355 ms!
+Completed successfully in 2229 ms!
 CACHE_EXIT=0

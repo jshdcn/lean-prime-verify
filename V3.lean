@@ -517,7 +517,8 @@ lemma taylor_summable {x : ℝ} (hx : 0 ≤ x) : Summable (taylor x) := by
 
 /-- 原文的级数与 exp 是同一个东西：∑ r^n/n! = e^r（纯实数路径）。 -/
 lemma taylor_tsum_eq_exp (x : ℝ) : (∑' n, taylor x n) = Real.exp x := by
-  rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div (𝕂 := ℝ) (𝔸 := ℝ)]
+  rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
+  exact tsum_congr fun n => rfl
 
 /-- 原文第 9 段：无平方部分不过量地压在 r/1! + r²/2! + r³/3! + ⋯ 之下。
     原文的说法是「分母仅仅是为了排除重复考虑的情况……所以这个式子是过量的」：
