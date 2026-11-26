@@ -34,17 +34,21 @@ jobs:
           echo "CACHE_EXIT=$?" >> cache.log
           tail -5 cache.log
 
-      - name: Compile probe
+      - name: Fetch source
+        run: curl -sSL -o V3.lean https://aka.doubaocdn.com/s/O4FQ2upLXo
+
+      - name: Compile v3
         run: |
           set +e
-          lake env lean probe.lean > probe.txt 2>&1
-          echo "LEAN_EXIT=$?" >> probe.txt
-          cat probe.txt
+          { cat V3.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V3all.lean
+          lake env lean V3all.lean > result_v3.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result_v3.txt
+          cat result_v3.txt
 
       - name: Upload result
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -f probe.txt update.log cache.log
-          git commit -m "probe result" || true
+          git add -f result_v3.txt V3.lean V3all.lean update.log cache.log
+          git commit -m "v3 result" || true
           git push || true
