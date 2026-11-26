@@ -1,0 +1,54 @@
+V3all.lean:207:4: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+V3all.lean:372:25: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+V3all.lean:372:25: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+V3all.lean:447:47: error: mod_cast has type
+  k ≤ n
+but is expected to have type
+  k ≤ n + 1
+V3all.lean:451:13: error: invalid 'calc' step, left-hand side is
+  x / (↑n + 1) : ℝ
+but is expected to be
+  taylor x n * (x / (↑n + 1)) : ℝ
+V3all.lean:453:10: error: invalid 'calc' step, right-hand side is
+  x / ↑k : ℝ
+but is expected to be
+  taylor x n * (x / ↑k) : ℝ
+V3all.lean:453:29: error: unsolved goals
+x : ℝ
+hx : 0 ≤ x
+k : ℕ
+hk : 1 ≤ k
+hkx : x < ↑k
+n✝ n : ℕ
+hn : k ≤ n
+ih : taylor x n ≤ taylor x k * (x / ↑k) ^ (n - k)
+hkn : ↑k ≤ ↑n + 1
+hkpos : 0 < ↑k
+hinv : 1 / (↑n + 1) ≤ 1 / ↑k
+⊢ x * (1 * (1 / ↑k)) = x / ↑k
+V3all.lean:514:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+V3all.lean:535:6: error: (kernel) unknown constant 'EulerPrimeRecip.taylor_tsum_eq_exp'
+V3all.lean:548:8: error: (kernel) unknown constant 'EulerPrimeRecip.taylor_tsum_eq_exp'
+V3all.lean:617:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+'EulerPrimeRecip.not_summable' depends on axioms: [propext, Classical.choice, not_summable, Quot.sound]
+'EulerPrimeRecip.partial_sum_unbounded' depends on axioms: [propext, Classical.choice, not_summable, Quot.sound]
+LEAN_EXIT=1
