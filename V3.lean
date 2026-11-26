@@ -204,7 +204,7 @@ lemma sqVal_factorization (N : ℕ) (q : Idx N → Fin (N+1)) (p : Idx N) :
   have hEval : (sqVal N q).factorization (p : ℕ) =
       ∑ x : Idx N, ((x : ℕ) ^ (q x : ℕ)).factorization (p : ℕ) := by
     rw [hfac]
-    simp only [Finset.sum_apply]
+    simpa using (Finset.sum_apply (p : ℕ) Finset.univ (fun x : Idx N => ((x : ℕ) ^ (q x : ℕ)).factorization))
   rw [hEval]
   rw [Finset.sum_eq_single p]
   · change ((p : ℕ) ^ (q p : ℕ)).factorization (p : ℕ) = (q p : ℕ)
@@ -266,6 +266,18 @@ lemma expvec_term_eq (N : ℕ) (q : Idx N → Fin (N+1)) :
     _ = (1 : ℝ) / ((sqVal N q : ℕ) : ℝ) ^ 2 := by
             rw [div_pow]
             simp
+
+/-- 裂项相消：∑_{k<N} (1/(k+1) - 1/(k+2)) = 1 - 1/(N+1)。 -/
+lemma euler_telescope (N : ℕ) :
+    (∑ k ∈ Finset.range N, ((1 : ℝ) / ((k + 1 : ℕ) : ℝ) - (1 : ℝ) / ((k + 2 : ℕ) : ℝ))) =
+      (1 : ℝ) - (1 : ℝ) / (N + 1 : ℕ) := by
+  induction N with
+  | zero => simp
+  | succ n ih =>
+      rw [Finset.sum_range_succ, ih]
+      push_cast
+      field_simp
+      ring
 
 /-- 原文第 3 段（调和级数发散，通用分块放缩）：
     1+1/2+(1/3+1/4)+⋯ > 1+1/2+(1/4+1/4)+⋯。
@@ -367,9 +379,7 @@ lemma euler_series_summable :
       simpa [add_comm, add_left_comm, add_assoc] using hcomp k
     have htel : (∑ k ∈ Finset.range N,
           ((1 : ℝ) / ((k + 1 : ℕ) : ℝ) - (1 : ℝ) / ((k + 2 : ℕ) : ℝ))) =
-        (1 : ℝ) - (1 : ℝ) / (N + 1 : ℕ) := by
-      have hh := Finset.sum_range_sub' (fun k : ℕ => (1 : ℝ) / ((k + 1 : ℕ) : ℝ)) N
-      simpa [Nat.cast_add] using hh
+        (1 : ℝ) - (1 : ℝ) / (N + 1 : ℕ) := euler_telescope N
     calc
       1 + (∑ k ∈ Finset.range N, (1 : ℝ) / ((2 + k : ℕ) : ℝ) ^ 2)
           ≤ 1 + ∑ k ∈ Finset.range N,
