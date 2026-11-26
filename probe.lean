@@ -1,0 +1,30 @@
+import Mathlib
+
+open Real
+
+#check @NormedSpace.exp_series_hasSum_exp'
+#check @NormedSpace.expSeries_summable'
+#check @NormedSpace.exp_eq_tsum
+#check Real.exp_eq_tsum
+#check Real.exp_eq_exp
+#check Real.expSeries
+#check HasSum.tsum_eq
+#check Real.exp_sum
+#check summable_of_sum_le
+#check summable_of_sum_range_le
+#check geom_sum_mul_of_le_one
+#check Nat.floor_le
+#check Nat.lt_floor_add_one
+#check Nat.factorial_succ
+#check Finset.sum_range_add_sum_Ico
+#check Finset.sum_Ico_eq_sum_range
+#check Finset.sum_range_sub'
+#check Summable.sum_le_tsum
+#check Real.prod_one_add_le_exp_sum
+#check Finset.sum_le_sum_of_subset_of_nonneg
+#check Finset.sum_image
+#check Nat.div_add_mod
+#check Nat.le_induction
+#check Nat.factorial_ne_zero
+#check Finset.sum_Ico_succ_top
+#check Nat.cast_factorial
