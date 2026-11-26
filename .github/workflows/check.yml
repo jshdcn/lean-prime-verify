@@ -23,10 +23,18 @@ jobs:
       - name: Fetch source
         run: curl -sSL -o PrimeReciprocals.lean https://aka.doubaocdn.com/s/ntqQwGA17j
 
-      - name: Assemble target
+      - name: Trim dead block
         run: |
-          { cat PrimeReciprocals.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n'; } > All.lean
-          wc -l All.lean
+          python3 - <<'PY'
+          src = open('PrimeReciprocals.lean').read()
+          a = src.index('\n/-- 指数向量')
+          b = src.index('\n/-- 原文「无平方部分」')
+          trimmed = src[:a] + src[b:]
+          open('Trimmed.lean', 'w').write(trimmed)
+          open('All.lean', 'w').write(trimmed + '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n')
+          print('original lines:', src.count('\n') + 1)
+          print('trimmed lines:', trimmed.count('\n') + 1)
+          PY
 
       - name: lake update
         run: |
@@ -40,19 +48,26 @@ jobs:
           set +e
           (cd .lake/packages/mathlib && lake exe cache get) > cache.log 2>&1
           echo "CACHE_EXIT=$?" >> cache.log
-          tail -15 cache.log
+          tail -5 cache.log
 
-      - name: Compile
+      - name: Compile original
+        run: |
+          set +e
+          { cat PrimeReciprocals.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n'; } > Orig.lean
+          lake env lean Orig.lean > result_orig.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result_orig.txt
+
+      - name: Compile trimmed
         run: |
           set +e
           lake env lean All.lean > result.txt 2>&1
           echo "LEAN_EXIT=$?" >> result.txt
-          cat result.txt
+          cat result_orig.txt result.txt
 
       - name: Upload result
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -f result.txt update.log cache.log All.lean
+          git add -f result.txt result_orig.txt update.log cache.log All.lean Orig.lean Trimmed.lean
           git commit -m "compile result" || true
           git push || true
