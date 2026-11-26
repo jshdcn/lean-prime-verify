@@ -1,0 +1,48 @@
+@NormedSpace.exp_series_hasSum_exp' : ∀ {𝕂 : Type u_1} {𝔸 : Type u_2} [inst : NontriviallyNormedField 𝕂]
+  [inst_1 : CharZero 𝕂] [ContinuousSMul ℚ 𝕂] [inst_3 : NormedRing 𝔸] [inst_4 : NormedAlgebra 𝕂 𝔸] [CompleteSpace 𝔸]
+  (x : 𝔸), HasSum (fun n => (↑n.factorial)⁻¹ • x ^ n) (NormedSpace.exp x)
+@NormedSpace.expSeries_summable' : ∀ {𝕂 : Type u_1} {𝔸 : Type u_2} [inst : NontriviallyNormedField 𝕂]
+  [inst_1 : CharZero 𝕂] [ContinuousSMul ℚ 𝕂] [inst_3 : NormedRing 𝔸] [inst_4 : NormedAlgebra 𝕂 𝔸] [CompleteSpace 𝔸]
+  (x : 𝔸), Summable fun n => (↑n.factorial)⁻¹ • x ^ n
+NormedSpace.exp_eq_tsum : ∀ (𝕂 : Type u_1) {𝔸 : Type u_2} [inst : Field 𝕂] [inst_1 : Ring 𝔸] [inst_2 : Algebra 𝕂 𝔸]
+  [inst_3 : TopologicalSpace 𝔸] [inst_4 : IsTopologicalRing 𝔸] [CharZero 𝕂],
+  NormedSpace.exp = fun x => ∑' (n : ℕ), (↑n.factorial)⁻¹ • x ^ n
+probe.lean:8:7: error(lean.unknownIdentifier): Unknown constant `Real.exp_eq_tsum`
+Real.exp_eq_exp {x y : ℝ} : rexp x = rexp y ↔ x = y
+probe.lean:10:7: error(lean.unknownIdentifier): Unknown constant `Real.expSeries`
+HasSum.tsum_eq.{u_1, u_2} {α : Type u_1} {β : Type u_2} [AddCommMonoid α] [TopologicalSpace α] {L : SummationFilter β}
+  {f : β → α} {a : α} [T2Space α] [L.NeBot] (ha : HasSum f a L) : ∑'[L] (b : β), f b = a
+Real.exp_sum.{u_1} {α : Type u_1} (s : Finset α) (f : α → ℝ) : rexp (∑ x ∈ s, f x) = ∏ x ∈ s, rexp (f x)
+summable_of_sum_le.{u_3} {ι : Type u_3} {f : ι → ℝ} {c : ℝ} (hf : 0 ≤ f) (h : ∀ (u : Finset ι), ∑ x ∈ u, f x ≤ c) :
+  Summable f
+summable_of_sum_range_le {f : ℕ → ℝ} {c : ℝ} (hf : ∀ (n : ℕ), 0 ≤ f n) (h : ∀ (n : ℕ), ∑ i ∈ Finset.range n, f i ≤ c) :
+  Summable f
+geom_sum_mul_of_le_one.{u_1} {R : Type u_1} [CommSemiring R] [PartialOrder R] [AddLeftReflectLE R] [AddLeftMono R]
+  [ExistsAddOfLE R] [Sub R] [OrderedSub R] {x : R} (hx : x ≤ 1) (n : ℕ) :
+  (∑ i ∈ Finset.range n, x ^ i) * (1 - x) = 1 - x ^ n
+Nat.floor_le.{u_1} {R : Type u_1} [Semiring R] [LinearOrder R] [FloorSemiring R] {a : R} (ha : 0 ≤ a) : ↑⌊a⌋₊ ≤ a
+Nat.lt_floor_add_one.{u_1} {R : Type u_1} [Semiring R] [LinearOrder R] [FloorSemiring R] (a : R) : a < ↑⌊a⌋₊ + 1
+Nat.factorial_succ (n : ℕ) : (n + 1).factorial = (n + 1) * n.factorial
+Finset.sum_range_add_sum_Ico.{u_3} {M : Type u_3} [AddCommMonoid M] (f : ℕ → M) {m n : ℕ} (h : m ≤ n) :
+  ∑ k ∈ Finset.range m, f k + ∑ k ∈ Finset.Ico m n, f k = ∑ k ∈ Finset.range n, f k
+Finset.sum_Ico_eq_sum_range.{u_3} {M : Type u_3} [AddCommMonoid M] (f : ℕ → M) (m n : ℕ) :
+  ∑ k ∈ Finset.Ico m n, f k = ∑ k ∈ Finset.range (n - m), f (m + k)
+Finset.sum_range_sub'.{u_3} {G : Type u_3} [AddCommGroup G] (f : ℕ → G) (n : ℕ) :
+  ∑ i ∈ Finset.range n, (f i - f (i + 1)) = f 0 - f n
+Summable.sum_le_tsum.{u_1, u_3} {ι : Type u_1} {α : Type u_3} {L : SummationFilter ι} [AddCommMonoid α] [Preorder α]
+  [IsOrderedAddMonoid α] [TopologicalSpace α] [OrderClosedTopology α] [L.NeBot] [L.LeAtTop] {f : ι → α} (s : Finset ι)
+  (hs : ∀ i ∉ s, 0 ≤ f i) (hf : Summable f L) : ∑ i ∈ s, f i ≤ ∑'[L] (i : ι), f i
+Real.prod_one_add_le_exp_sum.{u_1} {ι : Type u_1} (s : Finset ι) {f : ι → ℝ} (hf : ∀ (i : ι), 0 ≤ f i) :
+  ∏ i ∈ s, (1 + f i) ≤ rexp (∑ i ∈ s, f i)
+Finset.sum_le_sum_of_subset_of_nonneg.{u_1, u_5} {ι : Type u_1} {N : Type u_5} [AddCommMonoid N] [Preorder N]
+  {f : ι → N} {s t : Finset ι} [AddLeftMono N] (h : s ⊆ t) (hf : ∀ i ∈ t, i ∉ s → 0 ≤ f i) : ∑ i ∈ s, f i ≤ ∑ i ∈ t, f i
+Finset.sum_image.{u_1, u_2, u_4} {ι : Type u_1} {κ : Type u_2} {M : Type u_4} [AddCommMonoid M] {f : ι → M}
+  [DecidableEq ι] {s : Finset κ} {g : κ → ι} : Set.InjOn g ↑s → ∑ x ∈ Finset.image g s, f x = ∑ x ∈ s, f (g x)
+Nat.div_add_mod (m n : ℕ) : n * (m / n) + m % n = m
+Nat.le_induction {m : ℕ} {motive : (n : ℕ) → m ≤ n → Prop} (base : motive m ⋯)
+  (succ : ∀ (n : ℕ) (hmn : m ≤ n), motive n hmn → motive (n + 1) ⋯) (n : ℕ) (hmn : m ≤ n) : motive n hmn
+Nat.factorial_ne_zero (n : ℕ) : n.factorial ≠ 0
+Finset.sum_Ico_succ_top.{u_3} {M : Type u_3} [AddCommMonoid M] {a b : ℕ} (hab : a ≤ b) (f : ℕ → M) :
+  ∑ k ∈ Finset.Ico a (b + 1), f k = ∑ k ∈ Finset.Ico a b, f k + f b
+Nat.cast_factorial.{u_1} (S : Type u_1) [Semiring S] (a : ℕ) : ↑a.factorial = Polynomial.eval 1 (ascPochhammer S a)
+LEAN_EXIT=1
