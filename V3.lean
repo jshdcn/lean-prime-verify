@@ -204,7 +204,7 @@ lemma sqVal_factorization (N : ℕ) (q : Idx N → Fin (N+1)) (p : Idx N) :
   have hEval : (sqVal N q).factorization (p : ℕ) =
       ∑ x : Idx N, ((x : ℕ) ^ (q x : ℕ)).factorization (p : ℕ) := by
     rw [hfac]
-    simpa using (Finset.sum_apply (p : ℕ) Finset.univ (fun x : Idx N => ((x : ℕ) ^ (q x : ℕ)).factorization))
+    exact Finset.sum_apply (p : ℕ) Finset.univ (fun x : Idx N => ((x : ℕ) ^ (q x : ℕ)).factorization)
   rw [hEval]
   rw [Finset.sum_eq_single p]
   · change ((p : ℕ) ^ (q p : ℕ)).factorization (p : ℕ) = (q p : ℕ)
@@ -368,8 +368,12 @@ lemma euler_series_summable :
     have htel : (∑ k ∈ Finset.range N,
           ((1 : ℝ) / ((k + 1 : ℕ) : ℝ) - (1 : ℝ) / ((k + 2 : ℕ) : ℝ))) =
         (1 : ℝ) - (1 : ℝ) / (N + 1 : ℕ) := by
-      have hh := Finset.sum_range_sub' (fun k : ℕ => (1 : ℝ) / ((k + 1 : ℕ) : ℝ)) N
-      convert hh using 1 <;> norm_num [Nat.cast_add]
+      induction N with
+      | zero => norm_num
+      | succ n ih =>
+          rw [Finset.sum_range_succ, ih]
+          push_cast
+          ring
     calc
       1 + (∑ k ∈ Finset.range N, (1 : ℝ) / ((2 + k : ℕ) : ℝ) ^ 2)
           ≤ 1 + ∑ k ∈ Finset.range N,
@@ -435,8 +439,9 @@ lemma geom_range_le {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y < 1) (N : ℕ) :
   have hpownn : (0 : ℝ) ≤ y ^ N := by positivity
   linarith
 
-/-- 原文第 12 段的截断：k-1 ≤ r < k 时，n ≥ k 的项被 (r/k)^(n-k) 压缩。 -/
-lemma taylor_geom_bound {x : ℝ} (hx : 0 ≤ x) {k : ℕ} (hk : 1 ≤ k) (hkx : x < (k : ℝ)) :
+/-- 原文第 12 段的截断：k-1 ≤ r < k 时，n ≥ k 的项被 (r/k)^(n-k) 压缩。
+    （严格性 r < k 本身只在 taylor_summable 里用来保证 r/k < 1，故不作本引理的假设。） -/
+lemma taylor_geom_bound {x : ℝ} (hx : 0 ≤ x) {k : ℕ} (hk : 1 ≤ k) :
     ∀ n : ℕ, k ≤ n → taylor x n ≤ taylor x k * (x / (k : ℝ)) ^ (n - k) := by
   intro n hn
   induction n, hn using Nat.le_induction with
@@ -501,7 +506,7 @@ lemma taylor_summable {x : ℝ} (hx : 0 ≤ x) : Summable (taylor x) := by
       have hstep : ∀ j ∈ Finset.range (N - k),
           taylor x (k + j) ≤ taylor x k * (x / (k : ℝ)) ^ j := by
         intro j hj
-        have hjb := taylor_geom_bound hx hk1 hkx (k + j) (by omega)
+        have hjb := taylor_geom_bound (k := k) hx hk1 (k + j) (by omega)
         rw [show k + j - k = j by omega] at hjb
         exact hjb
       calc ∑ j ∈ Finset.range (N - k), taylor x (k + j)
@@ -605,7 +610,7 @@ theorem not_summable : ¬ Summable (fun p : Nat.Primes => (1 : ℝ) / (p : ℕ))
 theorem partial_sum_unbounded (B : ℝ) :
     ∃ s : Finset Nat.Primes, B < ∑ p ∈ s, (1 : ℝ) / (p : ℕ) := by
   by_contra h
-  push_neg at h
+  simp only [not_exists, not_lt] at h
   exact not_summable (summable_of_sum_le (fun p => by positivity) h)
 
 end
