@@ -36,7 +36,7 @@ jobs:
         run: |
           set +e
           rm -f V3.lean
-          curl -sSL -o V3.lean https://aka.doubaocdn.com/s/RBNiwud4bY
+          curl -sSL -o V3.lean https://aka.doubaocdn.com/s/Ksy4QFhpQf
           echo "CURL_EXIT=$?" > srcinfo.txt
           wc -l V3.lean >> srcinfo.txt
           md5sum V3.lean >> srcinfo.txt
@@ -46,15 +46,15 @@ jobs:
         run: |
           set +e
           { cat V3.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V3all.lean
-          lake env lean V3all.lean > result_v3c.txt 2>&1
-          echo "LEAN_EXIT=$?" >> result_v3c.txt
-          cat srcinfo.txt >> result_v3c.txt
-          cat result_v3c.txt
+          lake env lean V3all.lean > result_v3d.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result_v3d.txt
+          cat srcinfo.txt >> result_v3d.txt
+          cat result_v3d.txt
 
       - name: Upload result
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -f result_v3c.txt V3.lean srcinfo.txt update.log cache.log
-          git commit -m "v3 result round4" || true
+          git add -f result_v3d.txt V3.lean srcinfo.txt update.log cache.log
+          git commit -m "v3 result round5" || true
           git push || true
