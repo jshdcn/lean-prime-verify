@@ -1,0 +1,6 @@
+name = "leanprime"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "41d83d136dac6416c40260c252daf394b05b769e"

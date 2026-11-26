@@ -1,0 +1,58 @@
+name: check
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          bash elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch source
+        run: curl -sSL -o PrimeReciprocals.lean https://aka.doubaocdn.com/s/ntqQwGA17j
+
+      - name: Assemble target
+        run: |
+          { cat PrimeReciprocals.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n'; } > All.lean
+          wc -l All.lean
+
+      - name: lake update
+        run: |
+          set +e
+          lake update > update.log 2>&1
+          echo "UPDATE_EXIT=$?" >> update.log
+          tail -5 update.log
+
+      - name: mathlib cache
+        run: |
+          set +e
+          (cd .lake/packages/mathlib && lake exe cache get) > cache.log 2>&1
+          echo "CACHE_EXIT=$?" >> cache.log
+          tail -15 cache.log
+
+      - name: Compile
+        run: |
+          set +e
+          lake env lean All.lean > result.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result.txt
+          cat result.txt
+
+      - name: Upload result
+        run: |
+          git config user.name "lean-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f result.txt update.log cache.log All.lean
+          git commit -m "compile result" || true
+          git push || true
