@@ -10,48 +10,49 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
       - name: Install elan
+        continue-on-error: true
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
-          bash elan-init.sh -y --default-toolchain none
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh || true
+          bash elan-init.sh -y --default-toolchain none || true
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: lake update
+        continue-on-error: true
         run: |
-          set +e
-          lake update > update.log 2>&1
+          lake update > update.log 2>&1 || lake update > update2.log 2>&1 || true
 
       - name: mathlib cache
+        continue-on-error: true
         run: |
-          set +e
-          (cd .lake/packages/mathlib && lake exe cache get) > cache.log 2>&1
+          (cd .lake/packages/mathlib && lake exe cache get) > cache.log 2>&1 || true
 
       - name: Fetch source
+        continue-on-error: true
         run: |
-          set +e
           rm -f V4.lean
-          curl -sSL -o V4.lean https://aka.doubaocdn.com/s/qUFKRjtB49
-          echo "CURL_EXIT=$?" > srcinfo.txt
-          wc -l V4.lean >> srcinfo.txt
-          md5sum V4.lean >> srcinfo.txt
+          curl -sSL -o V4.lean https://aka.doubaocdn.com/s/qUFKRjtB49 || true
+          { echo "CURL_EXIT=$?"; wc -l V4.lean; md5sum V4.lean; } > srcinfo.txt 2>&1 || true
 
       - name: Compile v4
+        continue-on-error: true
         run: |
-          set +e
           { cat V4.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V4all.lean
-          lake env lean V4all.lean > result_v4a.txt 2>&1
-          echo "LEAN_EXIT=$?" >> result_v4a.txt
-          cat srcinfo.txt >> result_v4a.txt
-          cat result_v4a.txt
+          lake env lean V4all.lean > result_v4a.txt 2>&1 || true
+          echo "LEAN_EXIT=$?" >> result_v4a.txt || true
+          cat srcinfo.txt >> result_v4a.txt || true
+          tail -80 result_v4a.txt || true
 
       - name: Upload result
+        if: always()
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -f result_v4a.txt update.log cache.log
-          git commit -m "v4 no-exp attempt 1" || true
+          touch result_v4a.txt srcinfo.txt
+          git add -f result_v4a.txt srcinfo.txt update.log cache.log update2.log || true
+          git commit -m "v4 attempt 2 result" || true
           git push || true
