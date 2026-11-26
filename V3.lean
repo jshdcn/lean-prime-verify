@@ -204,7 +204,7 @@ lemma sqVal_factorization (N : ℕ) (q : Idx N → Fin (N+1)) (p : Idx N) :
   have hEval : (sqVal N q).factorization (p : ℕ) =
       ∑ x : Idx N, ((x : ℕ) ^ (q x : ℕ)).factorization (p : ℕ) := by
     rw [hfac]
-    simpa using (Finset.sum_apply (p : ℕ) Finset.univ (fun x : Idx N => ((x : ℕ) ^ (q x : ℕ)).factorization))
+    simp
   rw [hEval]
   rw [Finset.sum_eq_single p]
   · change ((p : ℕ) ^ (q p : ℕ)).factorization (p : ℕ) = (q p : ℕ)
