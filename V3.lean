@@ -204,7 +204,7 @@ lemma sqVal_factorization (N : ℕ) (q : Idx N → Fin (N+1)) (p : Idx N) :
   have hEval : (sqVal N q).factorization (p : ℕ) =
       ∑ x : Idx N, ((x : ℕ) ^ (q x : ℕ)).factorization (p : ℕ) := by
     rw [hfac]
-    exact Finset.sum_apply (p : ℕ) Finset.univ (fun x : Idx N => ((x : ℕ) ^ (q x : ℕ)).factorization)
+    simp only [Finset.sum_apply]
   rw [hEval]
   rw [Finset.sum_eq_single p]
   · change ((p : ℕ) ^ (q p : ℕ)).factorization (p : ℕ) = (q p : ℕ)
@@ -368,12 +368,8 @@ lemma euler_series_summable :
     have htel : (∑ k ∈ Finset.range N,
           ((1 : ℝ) / ((k + 1 : ℕ) : ℝ) - (1 : ℝ) / ((k + 2 : ℕ) : ℝ))) =
         (1 : ℝ) - (1 : ℝ) / (N + 1 : ℕ) := by
-      induction N with
-      | zero => norm_num
-      | succ n ih =>
-          rw [Finset.sum_range_succ, ih]
-          push_cast
-          ring
+      have hh := Finset.sum_range_sub' (fun k : ℕ => (1 : ℝ) / ((k + 1 : ℕ) : ℝ)) N
+      simpa [Nat.cast_add] using hh
     calc
       1 + (∑ k ∈ Finset.range N, (1 : ℝ) / ((2 + k : ℕ) : ℝ) ^ 2)
           ≤ 1 + ∑ k ∈ Finset.range N,
