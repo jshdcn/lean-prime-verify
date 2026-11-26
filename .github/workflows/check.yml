@@ -21,7 +21,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Fetch source
-        run: curl -sSL -o PrimeReciprocals.lean https://aka.doubaocdn.com/s/ntqQwGA17j
+        run: curl -sSL -o PrimeReciprocals.lean https://aka.doubaocdn.com/s/3VqbeEYVHp
 
       - name: Trim dead block
         run: |
@@ -69,5 +69,5 @@ jobs:
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
           git add -f result.txt result_orig.txt update.log cache.log All.lean Orig.lean Trimmed.lean
-          git commit -m "compile result" || true
+          git commit -m "compile result v2" || true
           git push || true
