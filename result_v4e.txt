@@ -1,0 +1,5 @@
+'EulerPrimeRecip.not_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EulerPrimeRecip.partial_sum_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_EXIT=0
+734 V4.lean
+2f7527a5b499f76dacbc045cdd0f0f6b  V4.lean
