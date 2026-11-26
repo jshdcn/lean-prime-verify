@@ -14,6 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Heartbeat
+        if: always()
+        run: |
+          date -u > hb.txt
+          git config user.name "lean-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f hb.txt || true
+          git commit -m "hb" || true
+          git push || true
+
       - name: Install elan
         continue-on-error: true
         run: |
@@ -24,7 +34,7 @@ jobs:
       - name: lake update
         continue-on-error: true
         run: |
-          lake update > update.log 2>&1 || lake update > update2.log 2>&1 || true
+          lake update > update.log 2>&1 || true
 
       - name: mathlib cache
         continue-on-error: true
@@ -36,23 +46,21 @@ jobs:
         run: |
           rm -f V4.lean
           curl -sSL -o V4.lean https://aka.doubaocdn.com/s/qUFKRjtB49 || true
-          { echo "CURL_EXIT=$?"; wc -l V4.lean; md5sum V4.lean; } > srcinfo.txt 2>&1 || true
+          { wc -l V4.lean; md5sum V4.lean; } > srcinfo.txt 2>&1 || true
 
       - name: Compile v4
         continue-on-error: true
         run: |
           { cat V4.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V4all.lean
           lake env lean V4all.lean > result_v4a.txt 2>&1 || true
-          echo "LEAN_EXIT=$?" >> result_v4a.txt || true
           cat srcinfo.txt >> result_v4a.txt || true
-          tail -80 result_v4a.txt || true
 
       - name: Upload result
         if: always()
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          touch result_v4a.txt srcinfo.txt
-          git add -f result_v4a.txt srcinfo.txt update.log cache.log update2.log || true
-          git commit -m "v4 attempt 2 result" || true
+          touch result_v4a.txt srcinfo.txt update.log cache.log
+          git add -f result_v4a.txt srcinfo.txt update.log cache.log || true
+          git commit -m "v4 result" || true
           git push || true
