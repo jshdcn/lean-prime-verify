@@ -1,3 +1,2 @@
-CURL_EXIT=0
-623 V3.lean
-45722a1f3ae0aa2c82753709104c9cd1  V3.lean
+wc: V4.lean: No such file or directory
+md5sum: V4.lean: No such file or directory
