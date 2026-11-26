@@ -14,16 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Heartbeat
-        if: always()
-        run: |
-          date -u > hb.txt
-          git config user.name "lean-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add -f hb.txt || true
-          git commit -m "hb" || true
-          git push || true
-
       - name: Install elan
         continue-on-error: true
         run: |
@@ -46,27 +36,27 @@ jobs:
         run: |
           rm -f V4.lean
           for i in 1 2 3 4; do
-            curl -fsSL --retry 2 --connect-timeout 10 -o V4.lean.tmp https://aka.doubaocdn.com/s/RAmIuzSUKZ && break
+            curl -fsSL --retry 2 --connect-timeout 10 -o V4.lean.tmp https://aka.doubaocdn.com/s/oecilgZmaw && break
             echo "retry $i failed" >> fetch.log
             sleep 5
           done
           mv V4.lean.tmp V4.lean || true
-          { echo "FETCH_LOG"; cat fetch.log 2>/dev/null; wc -l V4.lean 2>&1; md5sum V4.lean 2>&1; } > srcinfo.txt 2>&1 || true
+          { wc -l V4.lean 2>&1; md5sum V4.lean 2>&1; } > srcinfo.txt 2>&1 || true
 
       - name: Compile v4
         continue-on-error: true
         run: |
           { cat V4.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V4all.lean
-          lake env lean V4all.lean > result_v4a.txt 2>&1
-          echo "LEAN_EXIT=$?" >> result_v4a.txt
-          cat srcinfo.txt >> result_v4a.txt || true
+          lake env lean V4all.lean > result_v4b.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result_v4b.txt
+          cat srcinfo.txt >> result_v4b.txt || true
 
       - name: Upload result
         if: always()
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          touch result_v4a.txt srcinfo.txt update.log cache.log
-          git add -f result_v4a.txt srcinfo.txt update.log cache.log || true
-          git commit -m "v4 result" || true
+          touch result_v4b.txt srcinfo.txt update.log cache.log
+          git add -f result_v4b.txt srcinfo.txt update.log cache.log || true
+          git commit -m "v4b result" || true
           git push || true
