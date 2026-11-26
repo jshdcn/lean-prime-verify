@@ -453,7 +453,7 @@ lemma taylor_geom_bound {x : ℝ} (hx : 0 ≤ x) {k : ℕ} (hk : 1 ≤ k) (hkx :
         have hr : x / ((n : ℝ) + 1) ≤ x / (k : ℝ) := by
           calc x / ((n : ℝ) + 1) = x * (1 / ((n : ℝ) + 1)) := by rw [div_eq_mul_one_div]
             _ ≤ x * (1 / (k : ℝ)) := mul_le_mul_of_nonneg_left hinv hx
-            _ = x / (k : ℝ) := by rw [div_eq_mul_one_div]
+            _ = x / (k : ℝ) := by rw [div_eq_mul_one_div]; ring
         exact mul_le_mul_of_nonneg_left hr (taylor_nonneg hx n)
       calc taylor x (n + 1)
           ≤ taylor x n * (x / (k : ℝ)) := hstep
@@ -515,24 +515,9 @@ lemma taylor_summable {x : ℝ} (hx : 0 ≤ x) : Summable (taylor x) := by
     rw [hsplit]
     linarith
 
-/-- 原文的级数与 exp 是同一个东西：∑ r^n/n! = e^r。 -/
-set_option maxHeartbeats 2000000 in
+/-- 原文的级数与 exp 是同一个东西：∑ r^n/n! = e^r（纯实数路径）。 -/
 lemma taylor_tsum_eq_exp (x : ℝ) : (∑' n, taylor x n) = Real.exp x := by
-  have hsum : Summable (fun n : ℕ => ((n.factorial : ℝ)⁻¹ : ℂ) * (x : ℂ) ^ n) := by
-    have h := NormedSpace.expSeries_summable' (𝕂 := ℂ) (𝔸 := ℂ) (x : ℂ)
-    simpa [smul_eq_mul] using h
-  calc (∑' n, taylor x n)
-      = ∑' n, (((n.factorial : ℝ)⁻¹ : ℂ) * (x : ℂ) ^ n).re := by
-          apply tsum_congr
-          intro n
-          simp [taylor, div_eq_mul_inv, Complex.ofReal_pow, Complex.ofReal_mul,
-            Complex.ofReal_re, Complex.ofReal_inv]
-    _ = ((∑' n, ((n.factorial : ℝ)⁻¹ : ℂ) * (x : ℂ) ^ n)).re :=
-          (Complex.re_tsum hsum).symm
-    _ = (NormedSpace.exp (x : ℂ)).re := by
-          rw [NormedSpace.exp_eq_tsum]
-    _ = (Complex.exp (x : ℂ)).re := by rw [Complex.exp_eq_exp_ℂ]
-    _ = Real.exp x := rfl
+  rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div (𝕂 := ℝ) (𝔸 := ℝ)]
 
 /-- 原文第 9 段：无平方部分不过量地压在 r/1! + r²/2! + r³/3! + ⋯ 之下。
     原文的说法是「分母仅仅是为了排除重复考虑的情况……所以这个式子是过量的」：

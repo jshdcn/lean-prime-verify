@@ -1,0 +1,35 @@
+V3all.lean:207:4: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+V3all.lean:372:25: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+V3all.lean:372:25: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+V3all.lean:439:67: warning: Variable name `hkx` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hkx
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+V3all.lean:520:53: error: Invalid argument name `𝕂` for function `NormedSpace.exp_eq_tsum_div`
+V3all.lean:519:70: error: unsolved goals
+x : ℝ
+⊢ ∑' (n : ℕ), taylor x n = NormedSpace.exp x
+V3all.lean:607:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+'EulerPrimeRecip.not_summable' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'EulerPrimeRecip.partial_sum_unbounded' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+LEAN_EXIT=1
+CURL_EXIT=0
+611 V3.lean
+b90b1015982bbf6f8c5ac2a090d0273c  V3.lean
