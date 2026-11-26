@@ -1,2 +1,3 @@
-wc: V4.lean: No such file or directory
-md5sum: V4.lean: No such file or directory
+FETCH_LOG
+727 V4.lean
+d7c06de2d6d967dddcf8f9227b545fc6  V4.lean
