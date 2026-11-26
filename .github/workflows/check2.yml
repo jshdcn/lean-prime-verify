@@ -1,66 +1,9 @@
 name: check2
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  build:
+  noop:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Heartbeat
-        if: always()
-        run: |
-          date -u > hb2.txt
-          git config user.name "lean-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add -f hb2.txt || true
-          git commit -m "hb2" || true
-          git push || true
-
-      - name: Install elan
-        continue-on-error: true
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh || true
-          bash elan-init.sh -y --default-toolchain none || true
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: lake update
-        continue-on-error: true
-        run: |
-          lake update > update.log 2>&1 || true
-
-      - name: mathlib cache
-        continue-on-error: true
-        run: |
-          (cd .lake/packages/mathlib && lake exe cache get) > cache.log 2>&1 || true
-
-      - name: Fetch source
-        continue-on-error: true
-        run: |
-          rm -f V4.lean
-          curl -sSL -o V4.lean https://aka.doubaocdn.com/s/qUFKRjtB49 || true
-          { wc -l V4.lean; md5sum V4.lean; } > srcinfo.txt 2>&1 || true
-
-      - name: Compile v4
-        continue-on-error: true
-        run: |
-          { cat V4.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V4all.lean
-          lake env lean V4all.lean > result_v4a.txt 2>&1 || true
-          cat srcinfo.txt >> result_v4a.txt || true
-
-      - name: Upload result
-        if: always()
-        run: |
-          git config user.name "lean-bot"
-          git config user.email "bot@users.noreply.github.com"
-          touch result_v4a.txt srcinfo.txt update.log cache.log
-          git add -f result_v4a.txt srcinfo.txt update.log cache.log || true
-          git commit -m "v4 result" || true
-          git push || true
+      - run: echo disabled

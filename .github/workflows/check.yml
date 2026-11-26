@@ -45,14 +45,20 @@ jobs:
         continue-on-error: true
         run: |
           rm -f V4.lean
-          curl -sSL -o V4.lean https://aka.doubaocdn.com/s/qUFKRjtB49 || true
-          { wc -l V4.lean; md5sum V4.lean; } > srcinfo.txt 2>&1 || true
+          for i in 1 2 3 4; do
+            curl -fsSL --retry 2 --connect-timeout 10 -o V4.lean.tmp https://aka.doubaocdn.com/s/RAmIuzSUKZ && break
+            echo "retry $i failed" >> fetch.log
+            sleep 5
+          done
+          mv V4.lean.tmp V4.lean || true
+          { echo "FETCH_LOG"; cat fetch.log 2>/dev/null; wc -l V4.lean 2>&1; md5sum V4.lean 2>&1; } > srcinfo.txt 2>&1 || true
 
       - name: Compile v4
         continue-on-error: true
         run: |
           { cat V4.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V4all.lean
-          lake env lean V4all.lean > result_v4a.txt 2>&1 || true
+          lake env lean V4all.lean > result_v4a.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result_v4a.txt
           cat srcinfo.txt >> result_v4a.txt || true
 
       - name: Upload result
