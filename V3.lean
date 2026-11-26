@@ -444,13 +444,17 @@ lemma taylor_geom_bound {x : ℝ} (hx : 0 ≤ x) {k : ℕ} (hk : 1 ≤ k) (hkx :
   | succ n hn ih =>
       have hstep : taylor x (n + 1) ≤ taylor x n * (x / (k : ℝ)) := by
         rw [taylor_succ x n]
-        have hkn : (k : ℝ) ≤ (n : ℝ) + 1 := by exact_mod_cast hn
+        have hkn : (k : ℝ) ≤ (n : ℝ) + 1 := by
+          have : k ≤ n + 1 := Nat.le_trans hn (Nat.le_succ n)
+          exact_mod_cast this
         have hkpos : (0 : ℝ) < (k : ℝ) := by positivity
         have hinv : (1 : ℝ) / ((n : ℝ) + 1) ≤ 1 / (k : ℝ) :=
           one_div_le_one_div_of_le hkpos hkn
-        calc x / ((n : ℝ) + 1) = x * (1 / ((n : ℝ) + 1)) := by rw [div_eq_mul_one_div]
-          _ ≤ x * (1 / (k : ℝ)) := mul_le_mul_of_nonneg_left hinv hx
-          _ = x / (k : ℝ) := by rw [div_eq_mul_one_div]
+        have hr : x / ((n : ℝ) + 1) ≤ x / (k : ℝ) := by
+          calc x / ((n : ℝ) + 1) = x * (1 / ((n : ℝ) + 1)) := by rw [div_eq_mul_one_div]
+            _ ≤ x * (1 / (k : ℝ)) := mul_le_mul_of_nonneg_left hinv hx
+            _ = x / (k : ℝ) := by rw [div_eq_mul_one_div]
+        exact mul_le_mul_of_nonneg_left hr (taylor_nonneg hx n)
       calc taylor x (n + 1)
           ≤ taylor x n * (x / (k : ℝ)) := hstep
         _ ≤ (taylor x k * (x / (k : ℝ)) ^ (n - k)) * (x / (k : ℝ)) := by
@@ -512,6 +516,7 @@ lemma taylor_summable {x : ℝ} (hx : 0 ≤ x) : Summable (taylor x) := by
     linarith
 
 /-- 原文的级数与 exp 是同一个东西：∑ r^n/n! = e^r。 -/
+set_option maxHeartbeats 2000000 in
 lemma taylor_tsum_eq_exp (x : ℝ) : (∑' n, taylor x n) = Real.exp x := by
   have hsum : Summable (fun n : ℕ => ((n.factorial : ℝ)⁻¹ : ℂ) * (x : ℂ) ^ n) := by
     have h := NormedSpace.expSeries_summable' (𝕂 := ℂ) (𝔸 := ℂ) (x : ℂ)
