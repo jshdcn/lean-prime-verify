@@ -24,37 +24,34 @@ jobs:
         run: |
           set +e
           lake update > update.log 2>&1
-          echo "UPDATE_EXIT=$?" >> update.log
 
       - name: mathlib cache
         run: |
           set +e
           (cd .lake/packages/mathlib && lake exe cache get) > cache.log 2>&1
-          echo "CACHE_EXIT=$?" >> cache.log
 
       - name: Fetch source
         run: |
           set +e
           rm -f V3.lean
-          curl -sSL -o V3.lean https://aka.doubaocdn.com/s/Ksy4QFhpQf
+          curl -sSL -o V3.lean https://aka.doubaocdn.com/s/gi43lmnpdo
           echo "CURL_EXIT=$?" > srcinfo.txt
           wc -l V3.lean >> srcinfo.txt
           md5sum V3.lean >> srcinfo.txt
-          cat srcinfo.txt
 
       - name: Compile v3
         run: |
           set +e
           { cat V3.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V3all.lean
-          lake env lean V3all.lean > result_v3d.txt 2>&1
-          echo "LEAN_EXIT=$?" >> result_v3d.txt
-          cat srcinfo.txt >> result_v3d.txt
-          cat result_v3d.txt
+          lake env lean V3all.lean > result_v3e.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result_v3e.txt
+          cat srcinfo.txt >> result_v3e.txt
+          cat result_v3e.txt
 
       - name: Upload result
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -f result_v3d.txt V3.lean srcinfo.txt update.log cache.log
-          git commit -m "v3 result round5" || true
+          git add -f result_v3e.txt V3.lean srcinfo.txt update.log cache.log
+          git commit -m "v3 result round6" || true
           git push || true
