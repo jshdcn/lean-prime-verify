@@ -1,0 +1,11 @@
+hybuild.lean:441:4: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'EulerPrimeRecip.not_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EulerPrimeRecip.partial_sum_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_EXIT=0
+754 PrimeRecipHybrid.lean
+25c5f434ab46bdfc27969c4a0324b7a8  PrimeRecipHybrid.lean
