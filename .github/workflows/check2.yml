@@ -1,9 +1,8 @@
-name: check2
+name: retired
 on:
   workflow_dispatch:
-
 jobs:
   noop:
     runs-on: ubuntu-latest
     steps:
-      - run: echo disabled
+      - run: echo retired

@@ -1,33 +1,8 @@
-name: publish5
+name: retired
 on:
-  push:
-    paths:
-      - '.github/workflows/publish5.yml'
   workflow_dispatch:
-
-permissions:
-  contents: write
-
 jobs:
-  publish:
+  noop:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Fetch verified source
-        run: |
-          for i in 1 2 3 4; do
-            curl -fsSL --retry 2 --connect-timeout 10 -o prime_reciprocals_euler_v5.lean https://aka.doubaocdn.com/s/keNqc8BUGZ && break
-            echo "retry $i" >> fetch5.log
-            sleep 5
-          done
-          { wc -l prime_reciprocals_euler_v5.lean 2>&1; md5sum prime_reciprocals_euler_v5.lean 2>&1; } > v5.md5 2>&1
-          cat v5.md5
-
-      - name: Commit source
-        run: |
-          git config user.name "lean-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add -f prime_reciprocals_euler_v5.lean v5.md5 || true
-          git commit -m "publish v5 source" || true
-          git push || true
+      - run: echo retired

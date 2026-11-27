@@ -1,0 +1,6 @@
+.lake/
+*.olean
+*.ilean
+axiom_check.lean
+*.log
+.DS_Store
