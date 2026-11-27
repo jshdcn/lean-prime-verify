@@ -1,0 +1,5 @@
+'EulerPrimeRecip.not_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EulerPrimeRecip.partial_sum_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_EXIT=0
+764 prime_reciprocals_euler_v5.lean
+c53f39379f9b454951ccacbd59a14cc7  prime_reciprocals_euler_v5.lean

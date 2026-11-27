@@ -190,12 +190,6 @@ lemma sqfree_sum_eq_prod (N : ℕ) :
 def sqVal (N : ℕ) (q : Idx N → Fin (N+1)) : ℕ :=
   ∏ p : Idx N, (p : ℕ) ^ (q p : ℕ)
 
-lemma sqVal_ne_zero (N : ℕ) (q : Idx N → Fin (N+1)) : sqVal N q ≠ 0 := by
-  dsimp [sqVal]
-  exact Finset.prod_ne_zero_iff.2 (by
-    intro p hp
-    exact pow_ne_zero _ (by exact_mod_cast (Finset.mem_filter.1 p.2).2.ne_zero))
-
 /-- b = ∏p^{q(p)} 在素数 p 处的 factorization 恰为 q(p)。 -/
 lemma sqVal_factorization (N : ℕ) (q : Idx N → Fin (N+1)) (p : Idx N) :
     (sqVal N q).factorization (p : ℕ) = (q p : ℕ) := by
