@@ -1,0 +1,66 @@
+name: checkhy
+on:
+  push:
+    paths:
+      - '.github/workflows/checkhy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BRANCH: copilot/prime-recip-hybrid-actions
+  HYFILE: PrimeRecipHybrid.lean
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        continue-on-error: true
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh || true
+          bash elan-init.sh -y --default-toolchain none || true
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: lake update
+        continue-on-error: true
+        run: |
+          lake update > update_hy.log 2>&1 || true
+
+      - name: mathlib cache
+        continue-on-error: true
+        run: |
+          (cd .lake/packages/mathlib && lake exe cache get) > cache_hy.log 2>&1 || true
+
+      - name: Fetch hybrid file from branch
+        continue-on-error: true
+        run: |
+          for i in 1 2 3; do
+            curl -fsSL --retry 2 -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github.raw" -o "$HYFILE" "https://api.github.com/repos/${{ github.repository }}/contents/$HYFILE?ref=$BRANCH" && break
+            echo "retry $i failed" >> fetch_hy.log
+            sleep 5
+          done
+          { wc -l "$HYFILE" 2>&1; md5sum "$HYFILE" 2>&1; } > hyinfo.txt 2>&1 || true
+          cat hyinfo.txt
+
+      - name: Compile hybrid
+        continue-on-error: true
+        run: |
+          { cat "$HYFILE"; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > hybuild.lean
+          lake env lean hybuild.lean > result_hybrid.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result_hybrid.txt
+          cat hyinfo.txt >> result_hybrid.txt 2>&1 || true
+
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "lean-bot"
+          git config user.email "bot@users.noreply.github.com"
+          touch result_hybrid.txt hyinfo.txt update_hy.log cache_hy.log "$HYFILE"
+          git add -f result_hybrid.txt hyinfo.txt update_hy.log cache_hy.log "$HYFILE" || true
+          git commit -m "hybrid: commit source + result" || true
+          git push || true
