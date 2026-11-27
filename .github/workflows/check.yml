@@ -10,9 +10,9 @@ permissions:
 # 每次只改这三行：取源短链、源码在仓库里的真实文件名、结果文件名。
 # 约定：源码文件本身必须进仓库（连同 srcinfo.txt 里的 md5），不能只回传日志。
 env:
-  SRC_URL: https://aka.doubaocdn.com/s/keNqc8BUGZ
+  SRC_URL: https://aka.doubaocdn.com/s/uKTfFfqcjE
   SRC_FILE: prime_reciprocals_euler_v5.lean
-  RESULT: result_v5b.txt
+  RESULT: result_v5c.txt
 
 jobs:
   build:
