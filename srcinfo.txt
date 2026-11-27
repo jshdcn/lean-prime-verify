@@ -1,2 +1,0 @@
-764 prime_reciprocals_euler_v5.lean
-c53f39379f9b454951ccacbd59a14cc7  prime_reciprocals_euler_v5.lean
