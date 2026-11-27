@@ -1,6 +1,0 @@
-V4all.lean:565:10: warning: Unused tactic linter: `try` can be removed.
-
-Note: This linter can be disabled with `set_option linter.unusedTactic false`
-V4all.lean:593:6: error: No goals to be solved
-'EulerPrimeRecip.not_summable' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
-'EulerPrimeRecip.partial_sum_unbounded' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
