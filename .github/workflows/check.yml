@@ -7,6 +7,13 @@ on:
 permissions:
   contents: write
 
+# 每次只改这三行：取源短链、源码在仓库里的真实文件名、结果文件名。
+# 约定：源码文件本身必须进仓库（连同 srcinfo.txt 里的 md5），不能只回传日志。
+env:
+  SRC_URL: https://aka.doubaocdn.com/s/keNqc8BUGZ
+  SRC_FILE: prime_reciprocals_euler_v5.lean
+  RESULT: result_v5b.txt
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -31,33 +38,33 @@ jobs:
         run: |
           (cd .lake/packages/mathlib && lake exe cache get) > cache.log 2>&1 || true
 
-      - name: Fetch source
+      - name: Fetch source (committed as a real file)
         continue-on-error: true
         run: |
-          rm -f V4.lean prime_reciprocals_euler_v5.lean
+          rm -f "$SRC_FILE"
           for i in 1 2 3 4; do
-            curl -fsSL --retry 2 --connect-timeout 10 -o V4.lean.tmp https://aka.doubaocdn.com/s/keNqc8BUGZ && break
+            curl -fsSL --retry 2 --connect-timeout 10 -o "$SRC_FILE.tmp" "$SRC_URL" && break
             echo "retry $i failed" >> fetch.log
             sleep 5
           done
-          mv V4.lean.tmp V4.lean || true
-          cp V4.lean prime_reciprocals_euler_v5.lean || true
-          { wc -l V4.lean 2>&1; md5sum V4.lean 2>&1; } > srcinfo.txt 2>&1 || true
+          mv "$SRC_FILE.tmp" "$SRC_FILE" || true
+          { wc -l "$SRC_FILE" 2>&1; md5sum "$SRC_FILE" 2>&1; } > srcinfo.txt 2>&1 || true
+          cat srcinfo.txt
 
-      - name: Compile v5
+      - name: Compile
         continue-on-error: true
         run: |
-          { cat V4.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V4all.lean
-          lake env lean V4all.lean > result_v5b.txt 2>&1
-          echo "LEAN_EXIT=$?" >> result_v5b.txt
-          cat srcinfo.txt >> result_v5b.txt || true
+          { cat "$SRC_FILE"; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > build.lean
+          lake env lean build.lean > "$RESULT" 2>&1
+          echo "LEAN_EXIT=$?" >> "$RESULT"
+          cat srcinfo.txt >> "$RESULT" || true
 
-      - name: Upload result
+      - name: Commit source and result
         if: always()
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          touch result_v5b.txt srcinfo.txt update.log cache.log
-          git add -f result_v5b.txt srcinfo.txt update.log cache.log prime_reciprocals_euler_v5.lean || true
-          git commit -m "v5b: commit source + result" || true
+          touch "$SRC_FILE" srcinfo.txt "$RESULT" update.log cache.log
+          git add -f "$SRC_FILE" srcinfo.txt "$RESULT" update.log cache.log || true
+          git commit -m "$SRC_FILE + $RESULT" || true
           git push || true
