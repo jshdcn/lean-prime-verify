@@ -34,29 +34,30 @@ jobs:
       - name: Fetch source
         continue-on-error: true
         run: |
-          rm -f V4.lean
+          rm -f V4.lean prime_reciprocals_euler_v5.lean
           for i in 1 2 3 4; do
             curl -fsSL --retry 2 --connect-timeout 10 -o V4.lean.tmp https://aka.doubaocdn.com/s/keNqc8BUGZ && break
             echo "retry $i failed" >> fetch.log
             sleep 5
           done
           mv V4.lean.tmp V4.lean || true
+          cp V4.lean prime_reciprocals_euler_v5.lean || true
           { wc -l V4.lean 2>&1; md5sum V4.lean 2>&1; } > srcinfo.txt 2>&1 || true
 
       - name: Compile v5
         continue-on-error: true
         run: |
           { cat V4.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V4all.lean
-          lake env lean V4all.lean > result_v5a.txt 2>&1
-          echo "LEAN_EXIT=$?" >> result_v5a.txt
-          cat srcinfo.txt >> result_v5a.txt || true
+          lake env lean V4all.lean > result_v5b.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result_v5b.txt
+          cat srcinfo.txt >> result_v5b.txt || true
 
       - name: Upload result
         if: always()
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          touch result_v5a.txt srcinfo.txt update.log cache.log
-          git add -f result_v5a.txt srcinfo.txt update.log cache.log || true
-          git commit -m "v5a result" || true
+          touch result_v5b.txt srcinfo.txt update.log cache.log
+          git add -f result_v5b.txt srcinfo.txt update.log cache.log prime_reciprocals_euler_v5.lean || true
+          git commit -m "v5b: commit source + result" || true
           git push || true
