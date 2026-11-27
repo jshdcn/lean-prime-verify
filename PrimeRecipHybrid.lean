@@ -1,3 +1,5 @@
+import Mathlib
+
 /-!
 This hybrid proof keeps the first version's pairing argument for harmonic
 divergence, which mirrors the author's distinctive argument. It uses the
@@ -7,7 +9,6 @@ factor, and concludes with unbounded prime reciprocal partial sums.
 No ready-made theorem asserting divergence of the prime reciprocal series is
 used.
 -/
-import Mathlib
 
 open scoped BigOperators ENNReal NNReal
 open Nat Finset
