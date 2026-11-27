@@ -36,27 +36,27 @@ jobs:
         run: |
           rm -f V4.lean
           for i in 1 2 3 4; do
-            curl -fsSL --retry 2 --connect-timeout 10 -o V4.lean.tmp https://aka.doubaocdn.com/s/bv0wtN1HgQ && break
+            curl -fsSL --retry 2 --connect-timeout 10 -o V4.lean.tmp https://aka.doubaocdn.com/s/keNqc8BUGZ && break
             echo "retry $i failed" >> fetch.log
             sleep 5
           done
           mv V4.lean.tmp V4.lean || true
           { wc -l V4.lean 2>&1; md5sum V4.lean 2>&1; } > srcinfo.txt 2>&1 || true
 
-      - name: Compile candidate
+      - name: Compile v5
         continue-on-error: true
         run: |
-          { cat V4.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n'; } > V4all.lean
-          lake env lean V4all.lean > result_cand.txt 2>&1
-          echo "LEAN_EXIT=$?" >> result_cand.txt
-          cat srcinfo.txt >> result_cand.txt || true
+          { cat V4.lean; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > V4all.lean
+          lake env lean V4all.lean > result_v5a.txt 2>&1
+          echo "LEAN_EXIT=$?" >> result_v5a.txt
+          cat srcinfo.txt >> result_v5a.txt || true
 
       - name: Upload result
         if: always()
         run: |
           git config user.name "lean-bot"
           git config user.email "bot@users.noreply.github.com"
-          touch result_cand.txt srcinfo.txt update.log cache.log
-          git add -f result_cand.txt srcinfo.txt update.log cache.log || true
-          git commit -m "cand result" || true
+          touch result_v5a.txt srcinfo.txt update.log cache.log
+          git add -f result_v5a.txt srcinfo.txt update.log cache.log || true
+          git commit -m "v5a result" || true
           git push || true
