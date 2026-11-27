@@ -1,18 +1,17 @@
-name: check
+name: verify
+
 on:
   push:
     branches: [main]
+    paths:
+      - 'PrimeReciprocals.lean'
+      - 'lakefile.toml'
+      - 'lean-toolchain'
+      - '.github/workflows/check.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
-
-# 每次只改这三行：取源短链、源码在仓库里的真实文件名、结果文件名。
-# 约定：源码文件本身必须进仓库（连同 srcinfo.txt 里的 md5），不能只回传日志。
-env:
-  SRC_URL: https://aka.doubaocdn.com/s/uKTfFfqcjE
-  SRC_FILE: prime_reciprocals_euler_v5.lean
-  RESULT: result_v5c.txt
+  contents: read
 
 jobs:
   build:
@@ -22,49 +21,30 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install elan
-        continue-on-error: true
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh || true
-          bash elan-init.sh -y --default-toolchain none || true
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          bash elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: lake update
-        continue-on-error: true
+      - name: Fetch dependencies
         run: |
-          lake update > update.log 2>&1 || true
-
-      - name: mathlib cache
-        continue-on-error: true
-        run: |
-          (cd .lake/packages/mathlib && lake exe cache get) > cache.log 2>&1 || true
-
-      - name: Fetch source (committed as a real file)
-        continue-on-error: true
-        run: |
-          rm -f "$SRC_FILE"
-          for i in 1 2 3 4; do
-            curl -fsSL --retry 2 --connect-timeout 10 -o "$SRC_FILE.tmp" "$SRC_URL" && break
-            echo "retry $i failed" >> fetch.log
-            sleep 5
-          done
-          mv "$SRC_FILE.tmp" "$SRC_FILE" || true
-          { wc -l "$SRC_FILE" 2>&1; md5sum "$SRC_FILE" 2>&1; } > srcinfo.txt 2>&1 || true
-          cat srcinfo.txt
+          lake update
+          (cd .lake/packages/mathlib && lake exe cache get)
 
       - name: Compile
-        continue-on-error: true
         run: |
-          { cat "$SRC_FILE"; printf '\n\nopen EulerPrimeRecip\n#print axioms not_summable\n#print axioms partial_sum_unbounded\n'; } > build.lean
-          lake env lean build.lean > "$RESULT" 2>&1
-          echo "LEAN_EXIT=$?" >> "$RESULT"
-          cat srcinfo.txt >> "$RESULT" || true
+          { cat PrimeReciprocals.lean
+            printf '\n\nopen EulerPrimeRecip'
+            printf '\n#print axioms not_summable'
+            printf '\n#print axioms partial_sum_unbounded\n'
+          } > axiom_check.lean
+          set -o pipefail
+          lake env lean axiom_check.lean 2>&1 | tee lean-build.log
 
-      - name: Commit source and result
+      - name: Upload build log
         if: always()
-        run: |
-          git config user.name "lean-bot"
-          git config user.email "bot@users.noreply.github.com"
-          touch "$SRC_FILE" srcinfo.txt "$RESULT" update.log cache.log
-          git add -f "$SRC_FILE" srcinfo.txt "$RESULT" update.log cache.log || true
-          git commit -m "$SRC_FILE + $RESULT" || true
-          git push || true
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-build-log
+          path: lean-build.log
+          if-no-files-found: ignore
