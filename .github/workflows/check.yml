@@ -38,7 +38,7 @@ jobs:
             printf '\n\nopen EulerPrimeRecip'
             printf '\n#print axioms not_summable'
             printf '\n#print axioms partial_sum_unbounded\n'
-            cat Basel.lean
+            grep -v '^import Mathlib' Basel.lean
             printf '\n\nopen Basel'
             printf '\n#print axioms basel\n'
           } > axiom_check.lean
