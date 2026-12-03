@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'PrimeReciprocals.lean'
+      - 'Basel.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
       - '.github/workflows/check.yml'
@@ -37,6 +38,9 @@ jobs:
             printf '\n\nopen EulerPrimeRecip'
             printf '\n#print axioms not_summable'
             printf '\n#print axioms partial_sum_unbounded\n'
+            cat Basel.lean
+            printf '\n\nopen Basel'
+            printf '\n#print axioms basel\n'
           } > axiom_check.lean
           set -o pipefail
           lake env lean axiom_check.lean 2>&1 | tee lean-build.log
