@@ -50,3 +50,14 @@ $\frac{r^{k-1}}{(k-1)!} + \frac{r^k}{k!} + \cdots \\ < \frac{r^{k-1}}{(k-1)!} \c
 
 两个有穷大相加也是不能得到无穷大的。于是我们推翻了假设，得
 $r = +\infty$
+
+---
+
+## 形式化说明
+
+仓库内两个 Lean 4 / Mathlib 证明：
+
+- `PrimeReciprocals.lean`（namespace `EulerPrimeRecip`）：质倒级数 $\sum_p 1/p$ 发散，对应定理 `not_summable`、`partial_sum_unbounded`。
+- `Basel.lean`（namespace `Basel`）：巴塞尔问题 $\sum_{n=1}^{\infty} 1/n^2 = \pi^2/6$，对应定理 `basel`。路线是多倍角三角恒等式 → 有限 $\cot^2$ 求和（韦达定理）→ 上下夹逼取极限，全程不用积分、微分、傅里叶级数或复分析留数。
+
+CI 在 `verify` 工作流里把两个文件拼进 `axiom_check.lean` 编译，并对上述定理打印公理清单；干净结果为 `[propext, Classical.choice, Quot.sound]`。
